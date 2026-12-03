@@ -1,0 +1,18 @@
+:root { font: 16px/1.45 system-ui, sans-serif; color: #17243b; background: #f4f6fb; }
+main { max-width: 58rem; margin: 2rem auto; padding: 0 1rem; }
+h1, h2 { line-height: 1.1; margin-top: 0; }
+header p { margin: .5rem 0; }
+section { background: white; border: 1px solid #dbe2ee; border-radius: .7rem; margin: 1.2rem 0; padding: 1.2rem; }
+.controls { display: flex; flex-wrap: wrap; gap: .55rem; align-items: center; }
+label[for="files"] { flex-basis: 100%; }
+select { max-width: 100%; }
+button, select { font: inherit; border: 1px solid #aebbd0; border-radius: .35rem; background: white; color: inherit; padding: .35rem .55rem; }
+button:not(:disabled), summary { cursor: pointer; }
+button:disabled { opacity: .55; }
+#start { background: #174c9d; color: white; border-color: #174c9d; }
+li { margin: .55rem 0; overflow-wrap: anywhere; }
+li button { margin-left: .35rem; font-size: .88rem; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; background: #f4f6fb; padding: .7rem; }
+#message { color: #9a2830; margin-bottom: 0; }
+[data-state="sucesso"] { color: #18623b; }
+[data-state="erro"] { color: #9a2830; }

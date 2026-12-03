@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fila Sankhya</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Fila Sankhya</h1>
+      <p>Monte a ordem das requisições e acompanhe as respostas do gateway.</p>
+      <p id="environment"></p>
+    </header>
+    <section aria-labelledby="queue-title">
+      <h2 id="queue-title">Montar a fila</h2>
+      <div class="controls">
+        <label for="files">Arquivos da pasta Fila Requisições</label>
+        <select id="files"></select>
+        <button id="add" type="button">Adicionar</button>
+      </div>
+      <p id="empty">Nenhum arquivo selecionado.</p>
+      <ol id="queue"></ol>
+      <div class="controls">
+        <label><input id="continue" type="checkbox"> Continuar se uma requisição falhar</label>
+        <button id="start" type="button" disabled>Iniciar fila</button>
+      </div>
+      <p id="message" role="status"></p>
+    </section>
+    <section aria-labelledby="report-title">
+      <h2 id="report-title">Relatório ao vivo</h2>
+      <p id="summary" role="status">Nenhuma execução iniciada.</p>
+      <ol id="report"></ol>
+      <button id="download" type="button" hidden>Baixar relatório JSON</button>
+    </section>
+  </main>
+</body>
+</html>

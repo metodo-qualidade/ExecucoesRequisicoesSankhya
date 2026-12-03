@@ -1,0 +1,88 @@
+{
+  "serviceName": "LancamentoPartidasSP.salvarPartidaDobrada",
+  "requestBody": {
+    "params": {
+      "CODEMP": {
+        "$": 35
+      },
+      "REFERENCIA": {
+        "$": "01/07/2026"
+      },
+      "NUMLOTE": {
+        "$": 303
+      },
+      "DTMOV": {
+        "$": "31/07/2026"
+      },
+      "NUMDOC": {
+        "$": "1234"
+      },
+      "NUMLANC": {
+        "$": ""
+      },
+      "VLRLANCAMENTO": {
+        "$": 0.02
+      },
+      "PARTLALUR_APARTDOB": {
+        "$": ""
+      },
+      "COMPLHISTPARTDOB": {
+        "$": "TESTE SIMULADO 02-PROVISAO-RECEITA"
+      },
+      "DTEXTEMPORANEO": {},
+      "EXTEMPORANEO": {
+        "$": ""
+      },
+      "CONCILIADO": {
+        "$": ""
+      },
+      "CODCTACTBDEB": {
+        "$": 12627
+      },
+      "CODCENCUSDEB": {
+        "$": ""
+      },
+      "CODPROJDEB": {
+        "$": ""
+      },
+      "CODHISTCTBDEB": {
+        "$": "0"
+      },
+      "CODEMPORIGDEB": {
+        "$": ""
+      },
+      "CODCTACTBCRED": {
+        "$": 12626
+      },
+      "CODCENCUSCRED": {
+        "$": ""
+      },
+      "CODPROJCRED": {
+        "$": ""
+      },
+      "CODHISTCTBCRED": {
+        "$": "0"
+      },
+      "CODEMPORIGCRED": {
+        "$": ""
+      },
+      "ownerServiceCall": "PopUpLancamentoPartidas"
+    },
+    "clientEventList": {
+      "clientEvent": [
+        {
+          "$": "br.com.sankhya.mgecontab.atualizar.referencia.empresa"
+        },
+        {
+          "$": "br.com.sankhya.mgecontabilidade.lancamento.contabil.lote.fechado"
+        },
+        {
+          "$": "br.com.sankhya.mgecontabilidade.lancamento.contabil.lote.fechado.multiplos"
+        },
+        {
+          "$": "br.com.sankhya.mgecontabilidade.unificar.lancamento.partida.simples"
+        }
+      ]
+    }
+  }
+}

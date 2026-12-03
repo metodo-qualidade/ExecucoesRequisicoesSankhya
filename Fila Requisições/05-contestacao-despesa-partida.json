@@ -1,0 +1,88 @@
+{
+  "serviceName": "LancamentoPartidasSP.salvarPartidaDobrada",
+  "requestBody": {
+    "params": {
+      "CODEMP": {
+        "$": 35
+      },
+      "REFERENCIA": {
+        "$": "01/08/2026"
+      },
+      "NUMLOTE": {
+        "$": 450
+      },
+      "DTMOV": {
+        "$": "31/08/2026"
+      },
+      "NUMDOC": {
+        "$": "1234"
+      },
+      "NUMLANC": {
+        "$": ""
+      },
+      "VLRLANCAMENTO": {
+        "$": 1.4
+      },
+      "PARTLALUR_APARTDOB": {
+        "$": ""
+      },
+      "COMPLHISTPARTDOB": {
+        "$": "DT_CONTESTACAO_202607_SURF_TELECOM_D"
+      },
+      "DTEXTEMPORANEO": {},
+      "EXTEMPORANEO": {
+        "$": ""
+      },
+      "CONCILIADO": {
+        "$": ""
+      },
+      "CODCTACTBDEB": {
+        "$": 12636
+      },
+      "CODCENCUSDEB": {
+        "$": ""
+      },
+      "CODPROJDEB": {
+        "$": ""
+      },
+      "CODHISTCTBDEB": {
+        "$": "0"
+      },
+      "CODEMPORIGDEB": {
+        "$": ""
+      },
+      "CODCTACTBCRED": {
+        "$": 12637
+      },
+      "CODCENCUSCRED": {
+        "$": ""
+      },
+      "CODPROJCRED": {
+        "$": ""
+      },
+      "CODHISTCTBCRED": {
+        "$": "0"
+      },
+      "CODEMPORIGCRED": {
+        "$": ""
+      },
+      "ownerServiceCall": "PopUpLancamentoPartidas"
+    },
+    "clientEventList": {
+      "clientEvent": [
+        {
+          "$": "br.com.sankhya.mgecontab.atualizar.referencia.empresa"
+        },
+        {
+          "$": "br.com.sankhya.mgecontabilidade.lancamento.contabil.lote.fechado"
+        },
+        {
+          "$": "br.com.sankhya.mgecontabilidade.lancamento.contabil.lote.fechado.multiplos"
+        },
+        {
+          "$": "br.com.sankhya.mgecontabilidade.unificar.lancamento.partida.simples"
+        }
+      ]
+    }
+  }
+}

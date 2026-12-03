@@ -1,0 +1,81 @@
+{
+  "serviceName": "CACSP.incluirNota",
+  "requestBody": {
+    "nota": {
+      "cabecalho": {
+        "NUNOTA": {},
+        "CODPARC": {
+          "$": "93089"
+        },
+        "DTNEG": {
+          "$": "15/09/2026 09:47:47"
+        },
+        "CODTIPOPER": {
+          "$": "893"
+        },
+        "CODTIPVENDA": {
+          "$": "741"
+        },
+        "CODVEND": {
+          "$": "0"
+        },
+        "CODEMP": {
+          "$": "35"
+        },
+        "TIPMOV": {
+          "$": "V"
+        },
+        "CODNAT": {
+          "$": "010202020"
+        },
+        "SERIENOTA": {
+          "$": "2"
+        },
+        "NUMCONTRATO": {
+          "$": "1113"
+        },
+        "AD_CHAVEEXTERNAOI": {
+          "$": "6F72559A44244D83DCD9EED5B2584E57D264997D196ABFE1FD58925087FFE070"
+        },
+        "CODCENCUS": {
+          "$": "30101"
+        }
+      },
+      "itens": {
+        "INFORMARPRECO": "True",
+        "item": [
+          {
+            "NUNOTA": {},
+            "IGNOREDESCPROMOQTD": {
+              "$": "True"
+            },
+            "CODPROD": {
+              "$": "63637"
+            },
+            "QTDNEG": {
+              "$": "2181.700"
+            },
+            "CODLOCALORIG": {
+              "$": "0"
+            },
+            "CODVOL": {
+              "$": "UN"
+            },
+            "PERCDESC": {
+              "$": "0"
+            },
+            "VLRUNIT": {
+              "$": "0.0093917587"
+            },
+            "INDDEVOLUCAONFCOM": {
+              "$": "N"
+            },
+            "VLRTOT": {
+              "$": "20.49"
+            }
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "serviceName": "DatasetSP.save",
+  "requestBody": {
+    "dataSetID": "001",
+    "entityName": "MestreLote",
+    "standAlone": false,
+    "fields": [
+      "CODEMP",
+      "CODUSU",
+      "Usuario.NOMEUSU",
+      "NUMLOTE",
+      "REFERENCIA",
+      "DTMOV",
+      "TOTLOTE",
+      "SITUACAO",
+      "ULTLANC",
+      "VLRDEBITO",
+      "VLRCREDITO",
+      "VLRDIFERENCA",
+      "QTDLANC",
+      "COMENTARIOS"
+    ],
+    "records": [
+      {
+        "values": {
+          "0": "35",
+          "1": "0",
+          "3": "303",
+          "4": "01/07/2026 00:00:00",
+          "5": "31/07/2026 00:00:00",
+          "7": "A",
+          "8": "0"
+        }
+      }
+    ],
+    "crudListener": "br.com.sankhya.mgecontab.model.listener.MestreLoteCrudListener",
+    "ignoreListenerMethods": "",
+    "clientEventList": {
+      "clientEvent": [
+        {
+          "$": "br.com.sankhya.mgecont.valida.fechMes"
+        },
+        {
+          "$": "br.com.sankhya.modelcore.contabilidade.validacao.total.lote"
+        }
+      ]
+    }
+  }
+}
