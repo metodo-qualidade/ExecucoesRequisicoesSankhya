@@ -1,10 +1,19 @@
 const THREE_MINUTES = 180_000;
 const SANDBOX = 'https://api.sandbox.sankhya.com.br';
+export const MODULES = ['mge', 'mgecom', 'mgecontab'];
+
+export function defaultModule(serviceName, accountingModule = 'mge') {
+  if (typeof serviceName !== 'string') return 'mge';
+  if (/^CACSP\./i.test(serviceName)) return 'mgecom';
+  if (/^LancamentoPartidasSP\./i.test(serviceName)) return accountingModule;
+  return 'mge';
+}
 
 export function createSankhya(env = process.env, fetcher = fetch, now = Date.now) {
   const { SANKHYA_CLIENT_ID, SANKHYA_CLIENT_SECRET, SANKHYA_X_TOKEN } = env;
   const base = env.SANKHYA_BASE_URL || SANDBOX;
   const accountingModule = env.SANKHYA_MODULO_CONTABIL || 'mge';
+  const moduleFor = serviceName => defaultModule(serviceName, accountingModule);
   let token;
   let renewAt = 0;
 
@@ -12,7 +21,7 @@ export function createSankhya(env = process.env, fetcher = fetch, now = Date.now
     if (![SANKHYA_CLIENT_ID, SANKHYA_CLIENT_SECRET, SANKHYA_X_TOKEN].every(Boolean)) {
       throw new Error('Preencha SANKHYA_CLIENT_ID, SANKHYA_CLIENT_SECRET e SANKHYA_X_TOKEN no .env e reinicie o app.');
     }
-    if (!['https:', 'http:'].includes(new URL(base).protocol) || !/^\w+$/.test(accountingModule)) {
+    if (!['https:', 'http:'].includes(new URL(base).protocol) || !MODULES.includes(accountingModule)) {
       throw new Error('Confira SANKHYA_BASE_URL e SANKHYA_MODULO_CONTABIL no .env.');
     }
   }
@@ -49,10 +58,9 @@ export function createSankhya(env = process.env, fetcher = fetch, now = Date.now
     return token;
   }
 
-  async function execute(payload) {
+  async function execute(payload, mod = moduleFor(payload.serviceName)) {
     const { serviceName } = payload;
-    const mod = /^CACSP\./i.test(serviceName) ? 'mgecom'
-      : /^LancamentoPartidasSP\./i.test(serviceName) ? accountingModule : 'mge';
+    if (!MODULES.includes(mod)) throw new Error('Módulo Sankhya inválido.');
     const url = new URL(`/gateway/v1/${mod}/service.sbr`, base);
     url.search = new URLSearchParams({ serviceName, outputType: 'json' });
     const requestToken = await getToken();
@@ -78,5 +86,5 @@ export function createSankhya(env = process.env, fetcher = fetch, now = Date.now
     return { ok, httpStatus: response.status, body, error };
   }
 
-  return { base, execute, validateConfig };
+  return { base, execute, moduleFor, validateConfig };
 }

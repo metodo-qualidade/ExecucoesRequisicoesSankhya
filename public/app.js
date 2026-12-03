@@ -3,10 +3,15 @@ const files = get('files');
 const queueList = get('queue');
 const reportList = get('report');
 let available = [];
+let supportedModules = [];
+let defaultModules = {};
+const selectedModules = new Map();
+const moduleOf = file => selectedModules.get(file) ?? defaultModules[file] ?? 'mge';
 let queue = [];
 let busy = false;
 let report;
 let lastSnapshot = '';
+const deciding = new Set();
 
 async function api(path, options) {
   const response = await fetch(`/api/${path}`, options);
@@ -35,11 +40,21 @@ function renderQueue() {
   get('empty').hidden = !!queue.length;
   queueList.replaceChildren(...queue.map((file, i) => {
     const item = document.createElement('li');
-    item.append(file,
+    const moduleSelect = document.createElement('select');
+    moduleSelect.setAttribute('aria-label', `Módulo de ${file}`);
+    moduleSelect.replaceChildren(...supportedModules.map(mod => new Option(mod, mod)));
+    moduleSelect.value = moduleOf(file);
+    moduleSelect.disabled = busy;
+    moduleSelect.addEventListener('change', () => selectedModules.set(file, moduleSelect.value));
+    const moduleLabel = document.createElement('label');
+    moduleLabel.className = 'queue-module';
+    moduleLabel.append('Módulo ', moduleSelect);
+    item.append(file, moduleLabel,
       button('↑', `Subir ${file}`, busy || i === 0, () => move(i, i - 1)),
       button('↓', `Descer ${file}`, busy || i === queue.length - 1, () => move(i, i + 1)),
       button('Remover', `Remover ${file}`, busy, () => {
         queue.splice(i, 1);
+        selectedModules.delete(file);
         renderQueue();
       }),
     );
@@ -56,11 +71,15 @@ function renderReport(data) {
   const snapshot = JSON.stringify(data);
   if (!data || snapshot === lastSnapshot) return;
   lastSnapshot = snapshot;
+  if (report?.pendingDecision?.id !== data.pendingDecision?.id) {
+    get('decision-message').textContent = '';
+  }
   report = data;
   const opened = new Set([...reportList.querySelectorAll('details[open]')].map(details => details.dataset.file));
-  const { steps, finishedAt } = report;
+  const { steps, finishedAt, pendingDecision } = report;
   const count = state => steps.filter(step => step.state === state).length;
-  get('summary').textContent = `${finishedAt ? 'Fila encerrada' : 'Fila em execução'} · ${count('sucesso')} com sucesso · ${count('erro')} com erro · ${count('não executado')} não executada(s) · ${steps.length} no total`;
+  const stateLabel = finishedAt ? 'Fila encerrada' : pendingDecision ? 'Fila pausada' : 'Fila em execução';
+  get('summary').textContent = `${stateLabel} · ${count('sucesso')} com sucesso · ${count('erro')} com erro · ${count('não executado')} não executada(s) · ${steps.length} no total`;
   get('download').hidden = !finishedAt;
   reportList.replaceChildren(...steps.map(step => {
     const item = document.createElement('li');
@@ -68,9 +87,13 @@ function renderReport(data) {
     state.textContent = step.state;
     state.dataset.state = step.state;
     item.append(`${step.file} — `, state);
+    if (step.module) item.append(` · módulo ${step.module}`);
     if (step.httpStatus) item.append(` · HTTP ${step.httpStatus}`);
     if (step.durationMs !== undefined) item.append(` · ${step.durationMs} ms`);
     if (step.error) item.append(` · ${step.error}`);
+    if (step.decision === 'pular') item.append(' · pulada');
+    if (step.decision === 'pular automaticamente') item.append(' · pulada automaticamente');
+    if (step.decision === 'encerrar') item.append(' · fila encerrada aqui');
     if ('body' in step) {
       const details = document.createElement('details');
       details.dataset.file = step.file;
@@ -81,6 +104,15 @@ function renderReport(data) {
       pre.textContent = typeof step.body === 'string' ? step.body : JSON.stringify(step.body, null, 2);
       details.append(summary, pre);
       item.append(details);
+    }
+    if (pendingDecision?.file === step.file) {
+      const actions = document.createElement('div');
+      actions.className = 'controls decision-actions';
+      actions.append(
+        button('Pular requisição', `Pular requisição ${step.file}`, deciding.has(pendingDecision.id), () => void decide('pular', pendingDecision.id)),
+        button('Encerrar fila', 'Encerrar fila', deciding.has(pendingDecision.id), () => void decide('encerrar', pendingDecision.id)),
+      );
+      item.append(actions);
     }
     return item;
   }));
@@ -108,6 +140,29 @@ get('add').addEventListener('click', () => {
   renderQueue();
 });
 
+async function decide(action, id) {
+  if (deciding.has(id) || report?.pendingDecision?.id !== id) return;
+  deciding.add(id);
+  const actionButtons = [...reportList.querySelectorAll('.decision-actions button')];
+  actionButtons.forEach(button => { button.disabled = true; });
+  get('decision-message').textContent = '';
+  try {
+    const response = await fetch('/api/execucao/decisao', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id, action }),
+    });
+    if (!response.ok) throw new Error((await response.json()).error);
+  } catch (error) {
+    if (report?.pendingDecision?.id === id) {
+      get('decision-message').textContent = error.message;
+      actionButtons.forEach(button => { button.disabled = false; });
+    }
+  } finally {
+    deciding.delete(id);
+  }
+}
+
 get('start').addEventListener('click', async () => {
   busy = true;
   renderQueue();
@@ -116,7 +171,11 @@ get('start').addEventListener('click', async () => {
     const data = await api('execucao', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ files: queue, continueOnError: get('continue').checked }),
+      body: JSON.stringify({
+        files: queue,
+        modules: Object.fromEntries(queue.map(file => [file, moduleOf(file)])),
+        continueOnError: get('continue').checked,
+      }),
     });
     renderReport(data);
     void poll();
@@ -142,11 +201,14 @@ async function init() {
   try {
     const [catalog, current] = await Promise.all([api('arquivos'), api('execucao')]);
     available = catalog.files;
+    supportedModules = catalog.modules;
+    defaultModules = catalog.defaultModules;
     get('environment').textContent = `Ambiente: ${catalog.environment}`;
     renderReport(current);
     busy = !!current && !current.finishedAt;
     if (busy) {
       queue = current.steps.map(step => step.file);
+      for (const step of current.steps) selectedModules.set(step.file, step.module);
       void poll();
     }
   } catch (error) {

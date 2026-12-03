@@ -24,7 +24,7 @@
       <p id="empty">Nenhum arquivo selecionado.</p>
       <ol id="queue"></ol>
       <div class="controls">
-        <label><input id="continue" type="checkbox"> Continuar se uma requisição falhar</label>
+        <label><input id="continue" type="checkbox"> Pular automaticamente as requisições que falharem</label>
         <button id="start" type="button" disabled>Iniciar fila</button>
       </div>
       <p id="message" role="status"></p>
@@ -33,6 +33,7 @@
       <h2 id="report-title">Relatório ao vivo</h2>
       <p id="summary" role="status">Nenhuma execução iniciada.</p>
       <ol id="report"></ol>
+      <p id="decision-message" role="status"></p>
       <button id="download" type="button" hidden>Baixar relatório JSON</button>
     </section>
   </main>

@@ -3,7 +3,7 @@ import { once } from 'node:events';
 import { test } from 'node:test';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { createApp } from '../src/server.js';
-import { createSankhya } from '../src/sankhya.js';
+import { createSankhya, defaultModule } from '../src/sankhya.js';
 
 const env = {
   SANKHYA_CLIENT_ID: 'test-id',
@@ -12,6 +12,28 @@ const env = {
 };
 const dataset = { serviceName: 'DatasetSP.save', requestBody: {} };
 const note = { serviceName: 'CACSP.incluirNota', requestBody: {} };
+
+test('a seleção por requisição muda apenas a URL daquele POST', async () => {
+  const accounting = { serviceName: 'LancamentoPartidasSP.salvarPartidaDobrada', requestBody: {} };
+  const routes = [];
+  const client = createSankhya(env, async (url, options) => {
+    if (url.pathname === '/authenticate') return Response.json({ access_token: 'test-token' });
+    routes.push(url.pathname);
+    assert.deepEqual(JSON.parse(options.body), accounting);
+    return Response.json({ status: '1' });
+  });
+  await client.execute(accounting);
+  await client.execute(accounting, 'mgecom');
+  await client.execute(accounting, 'mgecontab');
+  await client.execute(accounting);
+  await assert.rejects(() => client.execute(accounting, 'outro'), /Módulo Sankhya inválido/);
+  assert.deepEqual(routes, [
+    '/gateway/v1/mge/service.sbr',
+    '/gateway/v1/mgecom/service.sbr',
+    '/gateway/v1/mgecontab/service.sbr',
+    '/gateway/v1/mge/service.sbr',
+  ]);
+});
 
 test('autentica no sandbox, envia Bearer e renova ao atingir 3 minutos', async () => {
   let now = 0;
@@ -64,15 +86,18 @@ test('respeita validade menor, distingue erro do gateway e não repete o POST em
   assert.equal(logins, 3);
 });
 
-test('Express lista os JSONs, executa em ordem e atualiza o relatório enquanto roda', async t => {
+test('Express pausa a fila no erro, aceita pular ou encerrar e mantém o relatório', async t => {
   let unblock;
   const gate = new Promise(resolve => { unblock = resolve; });
   const executed = [];
+  const sentModules = [];
   const mock = {
     base: 'http://127.0.0.1',
+    moduleFor: defaultModule,
     validateConfig() {},
-    async execute(payload) {
+    async execute(payload, mod) {
       executed.push(payload.serviceName);
+      sentModules.push(mod);
       if (payload.serviceName === note.serviceName) {
         await gate;
         return { ok: true, httpStatus: 201, body: { status: '1' } };
@@ -86,30 +111,69 @@ test('Express lista os JSONs, executa em ordem e atualiza o relatório enquanto 
   const base = `http://127.0.0.1:${server.address().port}`;
   const page = await fetch(base);
   assert.match(await page.text(), /Iniciar fila/);
-  const { files } = await fetch(`${base}/api/arquivos`).then(res => res.json());
-  const start = (selection, continueOnError = false) => fetch(`${base}/api/execucao`, {
+  const { files, modules, defaultModules } = await fetch(`${base}/api/arquivos`).then(res => res.json());
+  const start = (selection, continueOnError = false, chosenModules = {}) => fetch(`${base}/api/execucao`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ files: selection, continueOnError }),
+    body: JSON.stringify({ files: selection, continueOnError, modules: chosenModules }),
   });
   const report = () => fetch(`${base}/api/execucao`).then(res => res.json());
-  async function finish() {
+  const decide = (id, action) => fetch(`${base}/api/execucao/decisao`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ id, action }),
+  });
+  async function waitFor(predicate) {
     for (let i = 0; i < 100; i++) {
       const snapshot = await report();
-      if (snapshot.finishedAt) return snapshot;
+      if (predicate(snapshot)) return snapshot;
       await sleep(10);
     }
-    assert.fail('Fila não terminou');
+    assert.fail('A fila não chegou ao estado esperado');
   }
   const selection = [files.find(file => file.startsWith('07-')), files.find(file => file.endsWith('-lote.json')), files.find(file => file.endsWith('-partida.json'))];
+  assert.deepEqual(modules, ['mge', 'mgecom', 'mgecontab']);
+  assert.deepEqual(selection.map(file => defaultModules[file]), ['mgecom', 'mge', 'mge']);
   assert.equal((await start(['../package.json'])).status, 400);
-  assert.equal((await start(selection)).status, 202);
+  assert.equal((await start(selection, false, { [selection[2]]: 'outro' })).status, 400);
+  assert.equal((await start(selection, false, { [selection[2]]: 'mgecontab' })).status, 202);
   assert.deepEqual((await report()).steps.map(step => step.state), ['executando', 'pendente', 'pendente']);
   assert.equal((await start(selection)).status, 409);
   unblock();
-  const first = await finish();
-  assert.deepEqual(first.steps.map(step => step.state), ['sucesso', 'erro', 'não executado']);
+  const paused = await waitFor(snapshot => snapshot.pendingDecision);
+  assert.deepEqual(paused.steps.map(step => step.state), ['sucesso', 'erro', 'pendente']);
+  assert.deepEqual(paused.steps[1].body, { status: '0' });
   assert.deepEqual(executed, [note.serviceName, dataset.serviceName]);
+  assert.equal((await start(selection)).status, 409);
+  const { id } = paused.pendingDecision;
+  assert.equal((await decide('id-incorreto', 'pular')).status, 409);
+  assert.equal((await decide(id, 'pular')).status, 204);
+  const lastFailure = await waitFor(snapshot => snapshot.pendingDecision?.id && snapshot.pendingDecision.id !== id);
+  assert.deepEqual(lastFailure.steps.map(step => step.state), ['sucesso', 'erro', 'erro']);
+  assert.equal(lastFailure.steps[1].decision, 'pular');
+  assert.equal(lastFailure.steps[2].decision, undefined);
+  assert.equal(lastFailure.pendingDecision.file, selection[2]);
+  assert.equal(lastFailure.finishedAt, null);
+  assert.equal((await decide(id, 'pular')).status, 409);
+  assert.equal((await decide(lastFailure.pendingDecision.id, 'pular')).status, 204);
+  const skipped = await waitFor(snapshot => snapshot.finishedAt);
+  assert.deepEqual(skipped.steps.map(step => step.state), ['sucesso', 'erro', 'erro']);
+  assert.equal(skipped.steps[1].decision, 'pular');
+  assert.equal(skipped.steps[2].decision, 'pular');
+  assert.deepEqual(skipped.steps.map(step => step.module), ['mgecom', 'mge', 'mgecontab']);
+  assert.deepEqual(sentModules, ['mgecom', 'mge', 'mgecontab']);
+  assert.equal(executed.filter(service => service === dataset.serviceName).length, 1);
+  assert.equal((await decide(id, 'pular')).status, 409);
+
+  assert.equal((await start(selection)).status, 202);
+  const pausedAgain = await waitFor(snapshot => snapshot.pendingDecision);
+  assert.equal((await decide(pausedAgain.pendingDecision.id, 'encerrar')).status, 204);
+  const stopped = await waitFor(snapshot => snapshot.finishedAt);
+  assert.deepEqual(stopped.steps.map(step => step.state), ['sucesso', 'erro', 'não executado']);
+  assert.equal(stopped.steps[1].decision, 'encerrar');
+
   assert.equal((await start(selection, true)).status, 202);
-  assert.deepEqual((await finish()).steps.map(step => step.state), ['sucesso', 'erro', 'erro']);
+  const automatic = await waitFor(snapshot => snapshot.finishedAt);
+  assert.deepEqual(automatic.steps.map(step => step.state), ['sucesso', 'erro', 'erro']);
+  assert.equal(automatic.steps[1].decision, 'pular automaticamente');
 });

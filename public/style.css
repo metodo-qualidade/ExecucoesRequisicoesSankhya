@@ -12,6 +12,7 @@ button:disabled { opacity: .55; }
 #start { background: #174c9d; color: white; border-color: #174c9d; }
 li { margin: .55rem 0; overflow-wrap: anywhere; }
 li button { margin-left: .35rem; font-size: .88rem; }
+.queue-module { display: inline-block; margin-left: .6rem; font-size: .88rem; }
 pre { white-space: pre-wrap; overflow-wrap: anywhere; background: #f4f6fb; padding: .7rem; }
 #message { color: #9a2830; margin-bottom: 0; }
 [data-state="sucesso"] { color: #18623b; }

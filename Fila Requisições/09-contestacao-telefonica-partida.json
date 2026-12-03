@@ -1,0 +1,40 @@
+{
+  "serviceName": "LancamentoPartidasSP.salvarPartidaDobrada",
+  "requestBody": {
+    "params": {
+      "CODEMP": { "$": 35 },
+      "REFERENCIA": { "$": "01/08/2026" },
+      "NUMLOTE": { "$": 350 },
+      "DTMOV": { "$": "31/08/2026" },
+      "NUMDOC": { "$": "1234" },
+      "NUMLANC": { "$": "" },
+      "VLRLANCAMENTO": { "$": 0.03 },
+      "PARTLALUR_APARTDOB": { "$": "" },
+      "COMPLHISTPARTDOB": { "$": "DT_CONTESTACAO_202607_TELEFONICA FIXA_C" },
+      "DTEXTEMPORANEO": {},
+      "EXTEMPORANEO": { "$": "" },
+      "CONCILIADO": { "$": "" },
+      "CODCTACTBDEB": { "$": 12635 },
+      "CODCENCUSDEB": { "$": "" },
+      "CODPROJDEB": { "$": "" },
+      "CODHISTCTBDEB": { "$": "0" },
+      "CODEMPORIGDEB": { "$": "" },
+      "CODCTACTBCRED": { "$": 12633 },
+      "CODCENCUSCRED": { "$": "" },
+      "CODPROJCRED": { "$": "" },
+      "CODHISTCTBCRED": { "$": "0" },
+      "CODEMPORIGCRED": { "$": "" },
+      "AD_CONTAORIGEMOI": { "$": "0031110504" },
+      "AD_CONTAORIGEMOI2": { "$": "0011201393" },
+      "ownerServiceCall": "PopUpLancamentoPartidas"
+    },
+    "clientEventList": {
+      "clientEvent": [
+        { "$": "br.com.sankhya.mgecontab.atualizar.referencia.empresa" },
+        { "$": "br.com.sankhya.mgecontabilidade.lancamento.contabil.lote.fechado" },
+        { "$": "br.com.sankhya.mgecontabilidade.lancamento.contabil.lote.fechado.multiplos" },
+        { "$": "br.com.sankhya.mgecontabilidade.unificar.lancamento.partida.simples" }
+      ]
+    }
+  }
+}

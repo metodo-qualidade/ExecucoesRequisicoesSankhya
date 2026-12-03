@@ -22,9 +22,9 @@ Abra [http://127.0.0.1:3000](http://127.0.0.1:3000). Adicione os arquivos, use a
 ## Como funciona
 
 - O backend faz `POST /authenticate` com `client_credentials` e `X-Token`. Toda chamada da fila recebe `Authorization: Bearer <token>`. O token é reutilizado por até três minutos ou pelo prazo menor informado pela API, com renovação antes da próxima requisição. [Autenticação Sankhya](https://developer.sankhya.com.br/reference/post_authenticate)
-- Cada arquivo é enviado como corpo do POST. O app extrai o `serviceName` para montar a URL do serviço. O módulo padrão é `mge`, com `mgecom` para `CACSP`. Para `LancamentoPartidasSP`, o módulo é configurável por `SANKHYA_MODULO_CONTABIL`, inicialmente `mge`. Confirme o módulo contábil no seu ambiente. [Gateway Sankhya](https://developer.sankhya.com.br/reference/requisi%C3%A7%C3%B5es-via-gateway)
+- Cada arquivo é enviado como corpo do POST. Use o seletor na fila para definir o módulo da requisição (`mge`, `mgecom` ou `mgecontab`). O padrão é `mge`, com `mgecom` para `CACSP`. Para `LancamentoPartidasSP`, `SANKHYA_MODULO_CONTABIL` pode mudar o padrão, sem substituir a escolha feita na tela. O relatório registra o módulo de cada etapa. [Gateway Sankhya](https://developer.sankhya.com.br/reference/requisi%C3%A7%C3%B5es-via-gateway)
 - O relatório traz status HTTP, duração e corpo da resposta. Mesmo se o HTTP for 2xx, um retorno do gateway sem `status: "1"` não é tratado como sucesso.
-- Por padrão, a fila para no primeiro erro. É possível marcar **Continuar se uma requisição falhar** antes de iniciar. Não há repetição automática ou reversão dos itens anteriores.
+- Por padrão, a fila pausa em cada falha. Use **Pular requisição** na linha que falhou para seguir para o próximo item ou finalizar, se era o último. O erro e a resposta ficam no relatório. Em **Encerrar fila**, os itens restantes não são executados. Também é possível marcar **Pular automaticamente as requisições que falharem** antes de iniciar. Não há repetição automática ou reversão dos itens anteriores.
 - Os JSONs são enviados com os valores já preenchidos. Se uma partida precisar do `NUMLOTE` gerado por um passo anterior, ajuste o arquivo antes de executar a fila dependente. O app não transfere valores de uma resposta para outra.
 
 ## Testes
